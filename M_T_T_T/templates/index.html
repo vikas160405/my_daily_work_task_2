@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tic Tac Toe AI</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            font-size: 34px;
+            letter-spacing: 1px;
+        }
+
+        h3 {
+            margin-top: 0;
+            color: #00e0ff;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 110px);
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .cell {
+            width: 110px;
+            height: 110px;
+            font-size: 42px;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: #1c2b3a;
+            color: white;
+            box-shadow: 0 0 12px rgba(0, 224, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .cell:hover {
+            background: #00e0ff;
+            color: black;
+            transform: scale(1.08);
+        }
+
+        .cell:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .status {
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 12px;
+            background: #00e0ff;
+            color: black;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<h1>Tic Tac Toe - AI</h1>
+<h3>You are X | AI is O</h3>
+
+<div class="board" id="board"></div>
+
+<div class="status" id="status"></div>
+<button class="restart-btn" onclick="restartGame()">Restart Game</button>
+
+<script>
+    let board = [" "," "," "," "," "," "," "," "," "];
+    let gameOver = false;
+
+    const boardDiv = document.getElementById("board");
+    const statusDiv = document.getElementById("status");
+
+    function renderBoard() {
+        boardDiv.innerHTML = "";
+        board.forEach((cell, index) => {
+            const button = document.createElement("button");
+            button.classList.add("cell");
+            button.innerText = cell;
+            button.disabled = gameOver || cell !== " ";
+            button.onclick = () => makeMove(index);
+            boardDiv.appendChild(button);
+        });
+    }
+
+    function makeMove(index) {
+        if (board[index] !== " " || gameOver) return;
+
+        board[index] = "X";
+        renderBoard();
+
+        fetch("/move", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ board: board })
+        })
+        .then(res => res.json())
+        .then(data => {
+            board = data.board;
+            statusDiv.innerText = data.status;
+
+            if (data.status !== "Continue") {
+                gameOver = true;
+            }
+
+            renderBoard();
+        });
+    }
+
+    function restartGame() {
+        board = [" "," "," "," "," "," "," "," "," "];
+        gameOver = false;
+        statusDiv.innerText = "";
+        renderBoard();
+    }
+
+    renderBoard();
+</script>
+
+</body>
+</html>
